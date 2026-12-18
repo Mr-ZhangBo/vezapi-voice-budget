@@ -1,0 +1,29 @@
+name: Publish voice budget to JSR
+on:
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: publish-voice-budget
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main' && github.repository == 'Mr-ZhangBo/vezapi-voice-budget'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24.12.0'
+          package-manager-cache: false
+      - name: Test locally without API access
+        run: node --test test.mjs
+      - name: Check the package and exports
+        run: npx --yes jsr@0.16.1 publish --dry-run
+      - name: Publish with the workflow identity
+        run: npx --yes jsr@0.16.1 publish
